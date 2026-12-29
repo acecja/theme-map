@@ -3552,21 +3552,26 @@ function isLimitUpStock(stock) {
     // =========================================================================
     // 11. 공통 UI 유틸 & 초기화
     // =========================================================================
+    let lastChartKey = '';
+let savedChartRange = null;
     let activeStockChart = null;
     let activeChartCode = '';
     let activeChartTimeframe = 'day';
     let activeChartResizeObserver = null;
 
     function destroyActiveStockChart() {
-      if (activeChartResizeObserver) {
-        try { activeChartResizeObserver.disconnect(); } catch {}
-        activeChartResizeObserver = null;
-      }
-      if (activeStockChart) {
-        try { activeStockChart.remove(); } catch {}
-        activeStockChart = null;
-      }
+    if (activeChartResizeObserver) {
+      try { activeChartResizeObserver.disconnect(); } catch {}
+      activeChartResizeObserver = null;
     }
+    if (activeStockChart) {
+      try { activeStockChart.remove(); } catch {}
+      activeStockChart = null;
+    }
+    activeCandleSeries = null;
+    activeVolSeries = null;
+    activeMaSeriesList = [];
+  }
 
     function calcMovingAverage(candles, period) {
       const out = [];
@@ -3587,20 +3592,25 @@ function isLimitUpStock(stock) {
         (bar.volume ? ` · 거래량 <b>${formatNumber(bar.volume)}</b>` : '');
     }
 
+    let activeCandleSeries = null;
+    let activeVolSeries = null;
+    let activeMaSeriesList = [];
+    let activeChartDataMap = new Map();
+    let activeChartCandlesRef = [];
+
     function renderStockCandles(candles, timeframe = 'day', interval = 0) {
       const container = $('stockChartContainer');
       const overlay = $('stockChartOverlay');
       const statusEl = $('stockChartStatus');
       if (!container) return;
 
-      destroyActiveStockChart();
-      container.innerHTML = '';
-
       if (!window.LightweightCharts) {
         if (overlay) { overlay.textContent = '차트 라이브러리 로드 실패'; overlay.classList.remove('hidden'); }
         return;
       }
       if (!Array.isArray(candles) || !candles.length) {
+        destroyActiveStockChart();
+        container.innerHTML = '';
         if (overlay) { overlay.textContent = '표시할 차트 데이터가 없습니다.'; overlay.classList.remove('hidden'); }
         if (statusEl) statusEl.textContent = '데이터 없음';
         return;
@@ -3622,6 +3632,63 @@ function isLimitUpStock(stock) {
             ? ` (~${(candles.length / 250).toFixed(1)}년)`
             : '';
       if (statusEl) statusEl.textContent = `${tfLabel} ${candles.length}봉${spanHint}`;
+
+      const chartKey = `${activeChartCode}_${timeframe}_${timeframe === 'minute' ? (interval || 3) : 0}`;
+      activeChartCandlesRef = candles;
+      activeChartDataMap = new Map(candles.map((c) => [c.time, c]));
+
+      // 같은 종목·시간봉이고 차트가 이미 살아 있으면 파괴하지 않고 데이터만 업데이트
+      if (activeStockChart && activeCandleSeries && lastChartKey === chartKey) {
+        const last = candles[candles.length - 1];
+        const prevLen = activeChartCandlesRef.length;
+        if (prevLen === candles.length && last) {
+          // 봉 개수가 같으면 마지막 1개 캔들만 제자리 업데이트 (확대/이동 절대 안 풀림)
+          activeCandleSeries.update({
+            time: last.time, open: last.open, high: last.high, low: last.low, close: last.close
+          });
+          [5, 20, 60].forEach((period, idx) => {
+            const maSeries = activeMaSeriesList[idx];
+            if (maSeries) {
+              const maData = calcMovingAverage(candles, period);
+              if (maData.length) maSeries.update(maData[maData.length - 1]);
+            }
+          });
+          if (activeVolSeries) {
+            activeVolSeries.update({
+              time: last.time,
+              value: last.volume || 0,
+              color: last.close >= last.open ? 'rgba(225,29,72,0.32)' : 'rgba(37,99,235,0.32)'
+            });
+          }
+          updateChartOhlcLegend(last);
+          return;
+        }
+        activeCandleSeries.setData(candles.map((c) => ({
+          time: c.time, open: c.open, high: c.high, low: c.low, close: c.close
+        })));
+        [5, 20, 60].forEach((period, idx) => {
+          const maSeries = activeMaSeriesList[idx];
+          if (maSeries) {
+            const maData = calcMovingAverage(candles, period);
+            if (maData.length) maSeries.setData(maData);
+          }
+        });
+        if (activeVolSeries) {
+          activeVolSeries.setData(candles.map((c) => ({
+            time: c.time,
+            value: c.volume || 0,
+            color: c.close >= c.open ? 'rgba(225,29,72,0.32)' : 'rgba(37,99,235,0.32)'
+          })));
+        }
+        updateChartOhlcLegend(last);
+        return;
+      }
+
+      // 종목이나 시간봉이 바뀐 경우에만 새로 생성
+      const prevRange = (lastChartKey === chartKey) ? savedChartRange : null;
+      destroyActiveStockChart();
+      container.innerHTML = '';
+      activeMaSeriesList = [];
 
       const isDark = document.documentElement.classList.contains('dark');
       const chart = window.LightweightCharts.createChart(container, {
@@ -3669,12 +3736,11 @@ function isLimitUpStock(stock) {
       // 이동평균선 (5 / 20 / 60)
       [[5, '#16a34a'], [20, '#ea580c'], [60, '#9333ea']].forEach(([period, color]) => {
         const maData = calcMovingAverage(candles, period);
-        if (maData.length) {
-          const line = chart.addLineSeries({
-            color, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false
-          });
-          line.setData(maData);
-        }
+        const line = chart.addLineSeries({
+          color, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false
+        });
+        if (maData.length) line.setData(maData);
+        activeMaSeriesList.push(line);
       });
 
       const volSeries = chart.addHistogramSeries({
@@ -3688,10 +3754,9 @@ function isLimitUpStock(stock) {
         color: c.close >= c.open ? 'rgba(225,29,72,0.32)' : 'rgba(37,99,235,0.32)'
       })));
 
-      const byTime = new Map(candles.map((c) => [c.time, c]));
       updateChartOhlcLegend(candles[candles.length - 1]);
       chart.subscribeCrosshairMove((param) => {
-        const bar = param?.time ? byTime.get(param.time) : candles[candles.length - 1];
+        const bar = param?.time ? activeChartDataMap.get(param.time) : activeChartCandlesRef[activeChartCandlesRef.length - 1];
         if (bar) updateChartOhlcLegend(bar);
       });
 
@@ -3703,15 +3768,27 @@ function isLimitUpStock(stock) {
           : timeframe === 'month'
             ? (isMob ? 60 : 96)
             : (isMob ? 60 : 100);
-      if (candles.length > defaultBars) {
-        chart.timeScale().setVisibleLogicalRange({
-          from: Math.max(0, candles.length - defaultBars),
-          to: candles.length + 2
-        });
+
+      if (prevRange) {
+        chart.timeScale().setVisibleLogicalRange(prevRange);
       } else {
-        chart.timeScale().fitContent();
+        if (candles.length > defaultBars) {
+          chart.timeScale().setVisibleLogicalRange({
+            from: Math.max(0, candles.length - defaultBars),
+            to: candles.length + 2
+          });
+        } else {
+          chart.timeScale().fitContent();
+        }
       }
+      lastChartKey = chartKey;
+
+      chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
+        if (range) savedChartRange = range;
+      });
       activeStockChart = chart;
+      activeCandleSeries = candleSeries;
+      activeVolSeries = volSeries;
 
       if (window.ResizeObserver) {
         activeChartResizeObserver = new ResizeObserver(() => {
@@ -3965,9 +4042,18 @@ let isChartAutoRefreshing = false;
         if (!res.ok) return;
         const data = await res.json();
         if (activeChartCode === code && activeChartTimeframe === tf && (tf === 'minute' ? (activeChartInterval || 3) : 0) === iv && !modal.classList.contains('hidden')) {
-          lastChartPayload = { candles: data.candles || [], timeframe: tf, interval: iv };
-          renderStockCandles(data.candles || [], tf, iv);
+        const nextCandles = data.candles || [];
+        const prevCandles = lastChartPayload?.candles || [];
+        const prevLast = prevCandles[prevCandles.length - 1];
+        const nextLast = nextCandles[nextCandles.length - 1];
+        const isSame = prevCandles.length === nextCandles.length &&
+          JSON.stringify(prevLast) === JSON.stringify(nextLast);
+
+        if (!isSame) {
+          lastChartPayload = { candles: nextCandles, timeframe: tf, interval: iv };
+          renderStockCandles(nextCandles, tf, iv);
         }
+      }
       } catch {}
       finally { isChartAutoRefreshing = false; }
     }, 3000);
