@@ -3858,9 +3858,6 @@ let savedChartRange = null;
     if (withYear) {
       const y = withYear[1].length === 4 ? Number(withYear[1]) : 2000 + Number(withYear[1]);
       const m = Number(withYear[2]), d = Number(withYear[3]);
-      if (y === nowY && m === nowM && d === nowD) {
-        return row.time || activeInvestorOpenedTime || getNowTimeHHMM();
-      }
       return `${String(y).slice(2)}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
     }
     const monthDay = raw.match(/^(\d{1,2})[.\-\/](\d{1,2})$/);
@@ -3890,9 +3887,10 @@ let savedChartRange = null;
         return;
       }
       const sliced = activeInvestorTrends.slice(0, days);
-      const sumForeign = sliced.reduce((acc, r) => acc + parseInvestorQty(r.foreign), 0);
-      const sumInstitution = sliced.reduce((acc, r) => acc + parseInvestorQty(r.institution), 0);
-      const sumIndividual = sliced.reduce((acc, r) => acc + parseInvestorQty(r.individual), 0);
+      const sumRows = sliced.filter((r) => !(r?.isToday || r?.is_today));
+    const sumForeign = sumRows.reduce((acc, r) => acc + parseInvestorQty(r.foreign), 0);
+    const sumInstitution = sumRows.reduce((acc, r) => acc + parseInvestorQty(r.institution), 0);
+    const sumIndividual = sumRows.reduce((acc, r) => acc + parseInvestorQty(r.individual), 0);
       body.innerHTML = `
      <div class="py-1.5 px-1 -mx-1 mb-1.5 rounded-lg bg-emerald-50/80 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/25 grid grid-cols-4 gap-1 items-center text-[11.5px]">
        <div class="text-left font-black text-emerald-700 dark:text-emerald-300 tabular-nums">누적</div>
