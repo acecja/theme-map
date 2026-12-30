@@ -3898,14 +3898,18 @@ let savedChartRange = null;
        <div class="text-left">일자</div><div class="text-right">외국인</div><div class="text-right">기관</div><div class="text-right">개인</div>
      </div>
         <div class="divide-y divide-slate-200/50 dark:divide-slate-700/50 text-[11.5px]">
-          ${sliced.map((r) => `
-            <div class="py-1.5 grid grid-cols-4 gap-1 items-center">
-              <div class="text-left font-bold text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">${escapeHtml(formatInvestorDateLabel(r))}</div>
-              <div class="text-right">${formatInvestorQtyHtml(r.foreign)}</div>
-              <div class="text-right">${formatInvestorQtyHtml(r.institution)}</div>
-              <div class="text-right">${formatInvestorQtyHtml(r.individual)}</div>
-            </div>
-          `).join('')}
+          ${sliced.map((r) => {
+          const isTodayRow = Boolean(r?.isToday || r?.is_today);
+          const qtyCls = isTodayRow ? 'text-right opacity-50' : 'text-right';
+          return `
+          <div class="py-1.5 grid grid-cols-4 gap-1 items-center">
+            <div class="text-left font-bold text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">${escapeHtml(formatInvestorDateLabel(r))}</div>
+            <div class="${qtyCls}">${formatInvestorQtyHtml(r.foreign)}</div>
+            <div class="${qtyCls}">${formatInvestorQtyHtml(r.institution)}</div>
+            <div class="${qtyCls}">${formatInvestorQtyHtml(r.individual)}</div>
+          </div>
+        `;
+        }).join('')}
         </div>
       `;
     }
