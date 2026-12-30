@@ -445,7 +445,6 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button id="infoToNewsBtn" class="h-8 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition cursor-pointer">📰 뉴스·공시</button>
-            <a id="infoNaverLink" href="#" target="_blank" rel="noopener noreferrer" class="h-8 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-[11px] font-bold text-white inline-flex items-center gap-1 transition"><span>네이버 증권</span><span>↗</span></a>
             <button onclick="closeModal('stockInfoModal')" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 font-bold transition cursor-pointer">✕</button>
           </div>
         </div>
@@ -483,7 +482,6 @@
           <p id="newsStockSub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums"></p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <a id="newsNaverLink" href="#" target="_blank" rel="noopener noreferrer" class="h-8 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-[11px] font-bold text-white inline-flex items-center gap-1 transition"><span>네이버 증권 뉴스·공시</span><span>↗</span></a>
           <button onclick="closeModal('newsModal')" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 font-bold transition cursor-pointer">✕</button>
         </div>
       </div>
@@ -957,11 +955,6 @@
     ];
 
     const MARKET_SCHEDULES = [
-      { id: 'sch_pqc_policy', isoDate: '2026-12-21', dateLabel: '12.21 (월) ~ 주중', category: 'policy', categoryLabel: '정책·외교', importance: 3, title: '정부 ‘사이버보안·PQC 전환 종합대책’ 후속 부처별 이행안 점검', summary: '국가 핵심 인프라의 양자내성암호(PQC)·제로트러스트 조기 도입 및 금융권 보안 투자 의무화 논의가 이어집니다.', themeIds: ['quantum_cyber_sec', 'optics_6g_telecom'], relatedStocks: [{ name: '다우데이타', code: '032190' }, { name: '페스카로', code: '0015S0' }, { name: '우리넷', code: '115440' }, { name: '안랩', code: '053800' }] },
-      { id: 'sch_us_kr_summit', isoDate: '2026-12-22', dateLabel: '12월 하순 예정', category: 'policy', categoryLabel: '정책·외교', importance: 3, title: '한미 정상회담 핵심 의제: 미국 원전 8기(AP1000) & 마스가(MASGA) 조선 협력', summary: '대미 투자 패키지 내 대형 원전·SMR 협력과 한미 조선업 협력(MASGA)·잠수함 방산 수주 모멘텀이 핵심 재료입니다.', themeIds: ['nuclear_smr', 'shipbuilding_masga'], relatedStocks: [{ name: '오르비텍', code: '046120' }, { name: '두산에너빌리티', code: '034020' }, { name: 'HD현대중공업', code: '329180' }, { name: '한국카본', code: '017960' }] },
-      { id: 'sch_christmas', isoDate: '2026-12-25', dateLabel: '12.25 (금)', category: 'market', categoryLabel: '증시·배당', importance: 2, title: '성탄절(크리스마스) 국내·미국·유럽 주요 증시 휴장', summary: '연휴 전후 거래량 감소 속에 중소형 개별 테마주·신규상장주 중심의 변동성 장세가 나타나기 쉬운 구간입니다.', themeIds: ['ai_spatial_sw'], relatedStocks: [{ name: '다비오', code: '0012G0' }, { name: '이에이트(E8)', code: '418620' }] },
-      { id: 'sch_dividend_cutoff', isoDate: '2026-12-28', dateLabel: '12.28 (월)', category: 'market', categoryLabel: '증시·배당', importance: 3, title: '12월 결산법인 배당 기준 매수 마감일 (배당락 전일)', summary: '고배당 금융지주·보험·자사주 소각 밸류업 종목의 단기 수급 유입을 주목할 시점입니다.', themeIds: ['valueup_buyback'], relatedStocks: [{ name: '현대모비스', code: '012330' }, { name: '한샘', code: '009240' }, { name: '하나금융지주', code: '086790' }] },
-      { id: 'sch_ex_dividend', isoDate: '2026-12-29', dateLabel: '12.29 (화)', category: 'market', categoryLabel: '증시·배당', importance: 2, title: '2026년 12월 결산 배당락일', summary: '배당락 변동성에 유의하는 한편, 코스닥 AI·바이오·로봇으로 개인 매수세가 회귀하는 ‘1월 효과’ 선취매가 시작됩니다.', themeIds: ['valueup_buyback', 'obesity_bio'], relatedStocks: [{ name: '삼성물산', code: '028260' }, { name: '알테오젠', code: '196170' }] },
       { id: 'sch_year_end_close', isoDate: '2026-12-30', dateLabel: '12.30 (수)', category: 'market', categoryLabel: '증시·배당', importance: 2, title: '2026년 국내 증시 최종 매매거래일(폐장일) · 12/31 연말 휴장', summary: '2027년 1월 대형 이벤트(CES·JPM) 수혜주 포지션 구축 흐름을 체크하세요.', themeIds: ['semi_display_infra', 'auto_mobility'], relatedStocks: [{ name: 'SK하이닉스', code: '000660' }, { name: '삼성전자', code: '005930' }, { name: '현대차', code: '005380' }] },
       { id: 'sch_2027_open', isoDate: '2027-01-04', dateLabel: '01.04 (월)', category: 'market', categoryLabel: '증시·배당', importance: 2, title: '2027년 국내 증시 첫 개장일 (오전 10:00 개장) & CES 미디어데이', summary: '증시 개장식으로 정규장이 오전 10시에 개장하며, 미국 라스베이거스에서는 CES 2027 미디어데이가 막을 올립니다.', themeIds: ['auto_mobility', 'ai_spatial_sw'], relatedStocks: [{ name: '에이엘로봇', code: '471800' }, { name: '삼기', code: '122350' }] },
       { id: 'sch_ces_2027', isoDate: '2027-01-06', dateLabel: '01.06 (수) ~ 09 (토)', category: 'industry', categoryLabel: '산업·학회', importance: 3, title: 'CES 2027 (미국 라스베이거스 · 60주년) — 피지컬AI·휴머노이드·모빌리티', summary: '휴머노이드 로봇, 산업용 AI, 차세대 모빌리티·자율주행, 4세대 전고체 배터리 공개 등 대형 기술 재료가 집중됩니다.', themeIds: ['auto_mobility', 'semi_display_infra', 'ai_spatial_sw'], relatedStocks: [{ name: '현대모비스', code: '012330' }, { name: '에이엘로봇', code: '471800' }, { name: '삼성전기', code: '009150' }] },
@@ -2257,17 +2250,20 @@ function isLimitUpStock(stock) {
     }
 
     function getDDayBadge(isoDate) {
-      const diffDays = Math.round((new Date(`${isoDate}T00:00:00`) - new Date(`${marketMeta.isoDate}T00:00:00`)) / 86400000);
-      if (diffDays === 0) return { label: 'D-DAY', cls: 'bg-rose-500 text-white' };
-      if (diffDays > 0 && diffDays <= 7) return { label: `D-${diffDays}`, cls: 'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/30' };
-      if (diffDays > 7) return { label: `D-${diffDays}`, cls: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30' };
-      return { label: `D+${Math.abs(diffDays)}`, cls: 'bg-slate-100 dark:bg-slate-800 text-slate-500' };
-    }
+    const todayIso = getTodayDateInfo().isoDate;
+    const diffDays = Math.round((new Date(`${isoDate}T00:00:00`) - new Date(`${todayIso}T00:00:00`)) / 86400000);
+    if (diffDays === 0) return { label: 'D-DAY', cls: 'bg-rose-500 text-white' };
+    if (diffDays > 0 && diffDays <= 7) return { label: `D-${diffDays}`, cls: 'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/30' };
+    if (diffDays > 7) return { label: `D-${diffDays}`, cls: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30' };
+    return { label: `D+${Math.abs(diffDays)}`, cls: 'bg-slate-100 dark:bg-slate-800 text-slate-500' };
+  }
 
-    function renderScheduleView() {
-      const keyword = getSearchKeyword();
-      const list = MARKET_SCHEDULES.filter((item) => {
-        if (currentScheduleCat !== 'all' && item.category !== currentScheduleCat) return false;
+  function renderScheduleView() {
+    const keyword = getSearchKeyword();
+    const todayIso = getTodayDateInfo().isoDate;
+    const list = MARKET_SCHEDULES.filter((item) => {
+      if (!item.isoDate || item.isoDate < todayIso) return false;
+      if (currentScheduleCat !== 'all' && item.category !== currentScheduleCat) return false;
         if (!keyword) return true;
         return item.title.toLowerCase().includes(keyword) || item.summary.toLowerCase().includes(keyword) || item.dateLabel.toLowerCase().includes(keyword) || item.relatedStocks.some((s) => s.name.toLowerCase().includes(keyword) || s.code.includes(keyword));
       });
@@ -2351,7 +2347,7 @@ function isLimitUpStock(stock) {
           <div class="flex justify-end">${buildNewsButtonHtml(theme.id, stock, false)}</div>
         </div>
       `).join('');
-      $('themeDetailModal').classList.remove('hidden');
+      openModalLayer('themeDetailModal');
     }
 
     // =========================================================================
@@ -3223,7 +3219,6 @@ function isLimitUpStock(stock) {
       $('infoStockPrice').textContent = `${formatNumber(stock.price)}원`;
       $('infoStockChange').className = `text-sm font-extrabold ${getRateColorClass(stock.rate)}`;
       $('infoStockChange').innerHTML = isLimitUpStock(stock) ? `<span class="bg-yellow-100 dark:bg-yellow-400/25 px-2 py-0.5 rounded-lg">${changeText}</span>` : changeText;
-      $('infoNaverLink').href = `https://finance.naver.com/item/main.naver?code=${stock.code}`;
       $('infoToNewsBtn').onclick = () => { closeModal('stockInfoModal'); openNewsModal(theme.id, stock.code); };
 
       const allMapThemes = getAllHeatmapThemes(), sortedAll = [...allMapThemes].sort((a, b) => (b.rankScore ?? b.avgRate) - (a.rankScore ?? a.avgRate));
@@ -3356,7 +3351,7 @@ function isLimitUpStock(stock) {
           ${extraTags.length ? `<div class="flex flex-wrap gap-1.5 mt-2.5">${extraTags.map((tag) => `<span class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/70 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">#${tag}</span>`).join('')}</div>` : ''}
         </div>
       `;
-      $('stockInfoModal').classList.remove('hidden');
+      openModalLayer('stockInfoModal');
       loadStockSummary(stock.code, stock.name);
       loadStockLiveNews(stock.code, stock.name, theme.id);
       loadStockAnalytics(stock.code);
@@ -3421,7 +3416,7 @@ function isLimitUpStock(stock) {
       const seen = new Set(cachedLive.map((i) => i.title));
       const initialItems = [...cachedLive, ...staticItems.filter((i) => !seen.has(i.title))];
 
-      $('themeNewsModal').classList.remove('hidden');
+      openModalLayer('themeNewsModal');
       renderThemeNewsBody(theme, initialItems, initialItems.length === 0);
 
       // 아직 수집된 테마 기사가 없는 경우에만 자동 조회 (이미 채워진 기사는 상단 🔄 버튼으로 수동 갱신)
@@ -3444,10 +3439,9 @@ function isLimitUpStock(stock) {
       currentNewsFilter = 'all';
       $('newsStockTitle').textContent = `${stock.name} (${stock.code}) 뉴스 · 공시`;
       $('newsStockSub').textContent = `${marketMeta.shortDate} · 현재가 ${formatNumber(stock.price)}원 (${formatSignedRate(stock.rate)}) · 거래대금 ${formatTradingValue(stock.tradingValue)}`;
-      $('newsNaverLink').href = `https://finance.naver.com/item/news.naver?code=${stock.code}`;
       const hasCachedLive = Boolean(liveStockNewsCache[stock.code]?.items?.length || stockTodayNewsMap[stock.code]?.items?.length);
       renderNewsList(theme, stock, !hasCachedLive);
-      $('newsModal').classList.remove('hidden');
+      openModalLayer('newsModal');
 
       fetchLiveStockNews(stock.code, stock.name, false).then((liveItems) => {
         if (activeNewsContext?.code === stock.code) {
@@ -3502,7 +3496,7 @@ function isLimitUpStock(stock) {
       if ($('workerUrlInput')) $('workerUrlInput').value = apiConfig.workerUrl;
       if ($('apiUrlInput')) $('apiUrlInput').value = apiConfig.url;
       switchSettingsTab(tab);
-      $('settingsModal').classList.remove('hidden');
+      openModalLayer('settingsModal');
     }
 
     function switchSettingsTab(tab) {
@@ -4106,10 +4100,61 @@ let isChartAutoRefreshing = false;
       finally { isChartAutoRefreshing = false; }
     }, 3000);
 
-    const closeModal = (modalId) => {
-      if (modalId === 'stockInfoModal') destroyActiveStockChart();
-      $(modalId)?.classList.add('hidden');
-    };
+    let modalStack = [];
+  let historyModalDepth = 0;
+  let ignorePopStateCount = 0;
+  let modalHistorySyncTimer = null;
+
+  function hideModalDom(modalId) {
+    if (modalId === 'stockInfoModal') destroyActiveStockChart();
+    $(modalId)?.classList.add('hidden');
+  }
+
+  function syncModalHistory() {
+    modalHistorySyncTimer = null;
+    const diff = modalStack.length - historyModalDepth;
+    if (diff < 0) {
+      ignorePopStateCount += 1;
+      historyModalDepth = modalStack.length;
+      try { window.history.go(diff); } catch { ignorePopStateCount = Math.max(0, ignorePopStateCount - 1); }
+    }
+  }
+
+  function scheduleModalHistorySync() {
+    if (modalHistorySyncTimer) clearTimeout(modalHistorySyncTimer);
+    modalHistorySyncTimer = setTimeout(syncModalHistory, 0);
+  }
+
+  function openModalLayer(modalId) {
+    const el = $(modalId);
+    if (!el) return;
+    el.classList.remove('hidden');
+    modalStack = modalStack.filter((id) => id !== modalId);
+    modalStack.push(modalId);
+    const nextDepth = modalStack.length;
+    if (nextDepth > historyModalDepth) {
+      try {
+        window.history.pushState({ __themeModalDepth: nextDepth }, '');
+        historyModalDepth = nextDepth;
+      } catch {}
+    } else {
+      try {
+        window.history.replaceState({ __themeModalDepth: nextDepth }, '');
+      } catch {}
+      if (nextDepth < historyModalDepth) {
+        scheduleModalHistorySync();
+      }
+    }
+  }
+
+  const closeModal = (modalId) => {
+    hideModalDom(modalId);
+    const prevLen = modalStack.length;
+    modalStack = modalStack.filter((id) => id !== modalId);
+    if (modalStack.length !== prevLen) {
+      scheduleModalHistorySync();
+    }
+  };
 
     function toggleDarkMode() {
       const isDark = document.documentElement.classList.toggle('dark');
@@ -4152,7 +4197,25 @@ let isChartAutoRefreshing = false;
         updateLastUpdatedTime();
         renderCurrentView(false);
         if (apiConfig.mode === 'live' || (apiConfig.mode === 'worker' && apiConfig.workerUrl)) refreshMarketData(false);
-
+        if (window.history.state && Number(window.history.state.__themeModalDepth) > 0) {
+        try { window.history.replaceState({ ...(window.history.state || {}), __themeModalDepth: 0 }, ''); } catch {}
+      }
+      window.addEventListener('popstate', (e) => {
+        if (ignorePopStateCount > 0) {
+          ignorePopStateCount -= 1;
+          return;
+        }
+        if (modalHistorySyncTimer) {
+          clearTimeout(modalHistorySyncTimer);
+          modalHistorySyncTimer = null;
+        }
+        const targetDepth = Math.max(0, Number(e.state?.__themeModalDepth || 0));
+        historyModalDepth = targetDepth;
+        while (modalStack.length > targetDepth) {
+          const topId = modalStack.pop();
+          hideModalDom(topId);
+        }
+      });
         document.addEventListener('keydown', (e) => {
           const tag = (e.target?.tagName || '').toLowerCase();
           if (e.key === 'Escape') {
