@@ -3900,7 +3900,7 @@ let savedChartRange = null;
         <div class="divide-y divide-slate-200/50 dark:divide-slate-700/50 text-[11.5px]">
           ${sliced.map((r) => {
           const isTodayRow = Boolean(r?.isToday || r?.is_today);
-          const qtyCls = isTodayRow ? 'text-right opacity-50' : 'text-right';
+          const qtyCls = isTodayRow ? 'text-right opacity-40' : 'text-right';
           return `
           <div class="py-1.5 grid grid-cols-4 gap-1 items-center">
             <div class="text-left font-bold text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">${escapeHtml(formatInvestorDateLabel(r))}</div>
