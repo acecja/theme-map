@@ -2260,29 +2260,28 @@ function isLimitUpStock(stock) {
   }
 
   function renderScheduleView() {
-    const keyword = getSearchKeyword();
-    const todayIso = getTodayDateInfo().isoDate;
-    const list = MARKET_SCHEDULES.filter((item) => {
-      if (!item.isoDate || item.isoDate < todayIso) return false;
-      if (currentScheduleCat !== 'all' && item.category !== currentScheduleCat) return false;
+      const keyword = getSearchKeyword();
+      const todayIso = getTodayDateInfo().isoDate;
+      const list = MARKET_SCHEDULES.filter((item) => {
+        if (!item.isoDate || item.isoDate < todayIso) return false;
+        if (currentScheduleCat !== 'all' && item.category !== currentScheduleCat) return false;
         if (!keyword) return true;
         return item.title.toLowerCase().includes(keyword) || item.summary.toLowerCase().includes(keyword) || item.dateLabel.toLowerCase().includes(keyword) || item.relatedStocks.some((s) => s.name.toLowerCase().includes(keyword) || s.code.includes(keyword));
       });
       if (!list.length) {
-      const resetBtn = currentScheduleCat !== 'all'
-        ? `<button type="button" onclick="setScheduleCategory('all')" class="mt-1 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">전체 일정 보기</button>`
-        : '';
-      $('scheduleListBody').innerHTML = `
-        <div class="col-span-full py-14 px-4 text-center space-y-2.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-          <div class="text-3xl">📅</div>
-          <p class="text-sm font-bold text-slate-700 dark:text-slate-200">${keyword ? '검색 조건에 맞는 일정이 없습니다.' : '선택한 분류에 예정된 일정이 없습니다.'}</p>
-          <p class="text-xs text-slate-400">상단 분류 버튼을 눌러 다른 일정을 확인해 보세요.</p>
-          ${resetBtn}
-        </div>
-      `;
-      return true;
-    }
-```
+        const resetBtn = currentScheduleCat !== 'all'
+          ? `<button type="button" onclick="setScheduleCategory('all')" class="mt-1 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">전체 일정 보기</button>`
+          : '';
+        $('scheduleListBody').innerHTML = `
+          <div class="col-span-full py-14 px-4 text-center space-y-2.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+            <div class="text-3xl">📅</div>
+            <p class="text-sm font-bold text-slate-700 dark:text-slate-200">${keyword ? '검색 조건에 맞는 일정이 없습니다.' : '선택한 분류에 예정된 일정이 없습니다.'}</p>
+            <p class="text-xs text-slate-400">상단 분류 버튼을 눌러 다른 일정을 확인해 보세요.</p>
+            ${resetBtn}
+          </div>
+        `;
+        return true;
+      }
 
       const catColorMap = {
         industry: 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-500/30',
