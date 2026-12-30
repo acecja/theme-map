@@ -82,6 +82,35 @@
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     .modal-pop { animation: modalPop 0.18s ease-out forwards; }
+   /* Heroicons v2 아이콘 스타일 */
+  .hi-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.15em;
+    height: 1.15em;
+    vertical-align: -0.2em;
+    flex-shrink: 0;
+  }
+  .hi-ico svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .hi-ico .hi-s {
+    display: none;
+  }
+  #mobileBottomNav button .hi-ico {
+    width: 1.3em;
+    height: 1.3em;
+    vertical-align: 0;
+  }
+  :is(#mobileBottomNav button, #btnViewCard, #btnViewHeatmap, #btnViewRanking, #btnViewSchedule, #btnSourceLive, #btnSourceFixed).font-extrabold .hi-swappable .hi-o {
+    display: none;
+  }
+  :is(#mobileBottomNav button, #btnViewCard, #btnViewHeatmap, #btnViewRanking, #btnViewSchedule, #btnSourceLive, #btnSourceFixed).font-extrabold .hi-swappable .hi-s {
+    display: block;
+  }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
@@ -4260,5 +4289,194 @@ let isChartAutoRefreshing = false;
       }
     };
   </script>
+ <script>
+  (function () {
+    const CDN = 'https://cdn.jsdelivr.net/npm/heroicons@2.2.0/24';
+    const CACHE_KEY = 'hi_v2_svg_cache';
+    const HI_MAP = {
+      '📋': 'clipboard-document-list',
+      '🗺': 'map',
+      '🔥': 'fire',
+      '📅': 'calendar-days',
+      '⚙': 'cog-6-tooth',
+      '🌙': 'moon',
+      '☀': 'sun',
+      '🔍': 'magnifying-glass',
+      '🔎': 'magnifying-glass',
+      '📌': 'bookmark',
+      '💰': 'banknotes',
+      '🚀': 'rocket-launch',
+      '⚡': 'bolt',
+      '📰': 'newspaper',
+      '🗞': 'newspaper',
+      '🧩': 'puzzle-piece',
+      '📈': 'presentation-chart-line',
+      '📊': 'chart-bar-square',
+      '⏱': 'clock',
+      '🏦': 'building-library',
+      '🏛': 'building-library',
+      '📝': 'document-text',
+      '✏': 'pencil-square',
+      '✨': 'sparkles',
+      '💾': 'arrow-down-tray',
+      '🏷': 'tag',
+      '🔄': 'arrow-path',
+      '📭': 'inbox',
+      '⚠': 'exclamation-triangle',
+      '✅': 'check-circle',
+      'ℹ': 'information-circle',
+      '⏸': 'pause-circle',
+      '☁': 'cloud',
+      '🔑': 'key',
+      '🖱': 'cursor-arrow-rays',
+      '⭐': 'star'
+    };
+    const SWAP_NAMES = new Set(['clipboard-document-list', 'map', 'fire', 'calendar-days', 'bookmark']);
+    const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION', 'PRE', 'CODE', 'TITLE', 'NOSCRIPT', 'SVG']);
+
+    let cache = {};
+    try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {}; } catch (e) {}
+    const pending = {};
+
+    function saveCache() {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch (e) {}
+    }
+
+    function fetchSvg(style, name) {
+      const key = style + '/' + name;
+      if (cache[key]) return Promise.resolve(cache[key]);
+      if (pending[key]) return pending[key];
+      pending[key] = fetch(CDN + '/' + style + '/' + name + '.svg')
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (svg) {
+          if (svg && svg.indexOf('<svg') !== -1) {
+            const cls = style === 'solid' ? 'hi-s' : 'hi-o';
+            const clean = svg.replace('<svg ', '<svg class="' + cls + '" ');
+            cache[key] = clean;
+            saveCache();
+            return clean;
+          }
+          return '';
+        })
+        .catch(function () { return ''; })
+        .finally(function () { delete pending[key]; });
+      return pending[key];
+    }
+
+    function renderSpan(span) {
+      const name = span.getAttribute('data-hi');
+      const swap = span.getAttribute('data-swap') === '1';
+      const fallback = span.getAttribute('data-fb') || '';
+      const oSvg = cache['outline/' + name];
+      const sSvg = swap ? cache['solid/' + name] : '';
+      if (oSvg && (!swap || sSvg)) {
+        span.innerHTML = oSvg + (swap ? sSvg : '');
+        return;
+      }
+      const jobs = [fetchSvg('outline', name)];
+      if (swap) jobs.push(fetchSvg('solid', name));
+      Promise.all(jobs).then(function (res) {
+        if (!span.isConnected) return;
+        if (res[0]) {
+          span.innerHTML = res[0] + (res[1] || '');
+        } else {
+          span.textContent = fallback;
+        }
+      });
+    }
+
+    function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+    const keys = Object.keys(HI_MAP).sort(function (a, b) { return b.length - a.length; });
+    const EMOJI_RE = new RegExp('(' + keys.map(escRe).join('|') + ')\\uFE0F?', 'g');
+
+    function shouldSkip(node) {
+      let el = node && node.parentElement;
+      while (el) {
+        if (SKIP_TAGS.has(el.tagName)) return true;
+        if (el.classList && el.classList.contains('hi-ico')) return true;
+        el = el.parentElement;
+      }
+      return false;
+    }
+
+    function processTextNode(node) {
+      if (!node || node.nodeType !== 3) return;
+      const val = node.nodeValue;
+      if (!val || shouldSkip(node)) return;
+      EMOJI_RE.lastIndex = 0;
+      if (!EMOJI_RE.test(val)) return;
+      EMOJI_RE.lastIndex = 0;
+
+      const frag = document.createDocumentFragment();
+      const btn = node.parentElement && node.parentElement.closest('button');
+      const isCopyCtx = val.indexOf('복사') !== -1 || (btn && btn.textContent.indexOf('복사') !== -1);
+      const swapParent = node.parentElement && node.parentElement.closest('#mobileBottomNav, #btnViewCard, #btnViewHeatmap, #btnViewRanking, #btnViewSchedule, #btnSourceLive, #btnSourceFixed');
+      let last = 0;
+      let m;
+      while ((m = EMOJI_RE.exec(val)) !== null) {
+        if (m.index > last) frag.appendChild(document.createTextNode(val.slice(last, m.index)));
+        const base = m[1];
+        let name = HI_MAP[base];
+        if (base === '📋' && isCopyCtx) name = 'document-duplicate';
+        const span = document.createElement('span');
+        span.className = 'hi-ico';
+        span.setAttribute('data-hi', name);
+        span.setAttribute('data-fb', m[0]);
+        if (swapParent && SWAP_NAMES.has(name)) {
+          span.setAttribute('data-swap', '1');
+          span.classList.add('hi-swappable');
+        }
+        renderSpan(span);
+        frag.appendChild(span);
+        last = EMOJI_RE.lastIndex;
+      }
+      if (last < val.length) frag.appendChild(document.createTextNode(val.slice(last)));
+      if (node.parentNode) node.parentNode.replaceChild(frag, node);
+    }
+
+    function scanRoot(root) {
+      if (!root) return;
+      if (root.nodeType === 3) { processTextNode(root); return; }
+      if (root.nodeType !== 1 || SKIP_TAGS.has(root.tagName)) return;
+      if (root.classList && root.classList.contains('hi-ico')) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      const list = [];
+      let n;
+      while ((n = walker.nextNode())) list.push(n);
+      list.forEach(processTextNode);
+    }
+
+    let observer = null;
+    function runSafe(fn) {
+      if (observer) observer.disconnect();
+      try { fn(); } finally {
+        if (observer && document.body) {
+          observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+        }
+      }
+    }
+
+    const uniqueNames = new Set(Object.values(HI_MAP));
+    uniqueNames.add('document-duplicate');
+    uniqueNames.forEach(function (n) {
+      fetchSvg('outline', n);
+      if (SWAP_NAMES.has(n)) fetchSvg('solid', n);
+    });
+
+    observer = new MutationObserver(function (mutations) {
+      runSafe(function () {
+        mutations.forEach(function (mu) {
+          if (mu.type === 'characterData') {
+            processTextNode(mu.target);
+          } else if (mu.addedNodes && mu.addedNodes.length) {
+            mu.addedNodes.forEach(scanRoot);
+          }
+        });
+      });
+    });
+
+    runSafe(function () { scanRoot(document.body); });
+  })();
+</script>
 </body>
 </html>
