@@ -3320,7 +3320,7 @@ function isLimitUpStock(stock) {
               <button id="btnInv2" type="button" onclick="setInvestorDays(2)" class="px-2 py-0.5 rounded-md text-[10.5px] font-bold text-slate-500 dark:text-slate-300 cursor-pointer">2일</button>
               <button id="btnInv5" type="button" onclick="setInvestorDays(5)" class="px-2 py-0.5 rounded-md text-[10.5px] font-bold text-slate-500 dark:text-slate-300 cursor-pointer">5일</button>
               <button id="btnInv10" type="button" onclick="setInvestorDays(10)" class="px-2 py-0.5 rounded-md text-[10.5px] font-bold text-slate-500 dark:text-slate-300 cursor-pointer">10일</button>
-              <button id="btnInv16" type="button" onclick="setInvestorDays(16)" class="px-2 py-0.5 rounded-md text-[10.5px] font-bold text-slate-500 dark:text-slate-300 cursor-pointer">16일</button>
+              <button id="btnInv15" type="button" onclick="setInvestorDays(15)" class="px-2 py-0.5 rounded-md text-[10.5px] font-bold text-slate-500 dark:text-slate-300 cursor-pointer">15일</button>
               <button id="btnInv30" type="button" onclick="setInvestorDays(30)" class="px-2 py-0.5 rounded-md text-[10.5px] font-bold text-slate-500 dark:text-slate-300 cursor-pointer">30일</button>
             </div>
           </div>
@@ -3873,7 +3873,7 @@ let savedChartRange = null;
   }
     function setInvestorDays(days) {
       setActiveButtons(
-        { 2: 'btnInv2', 5: 'btnInv5', 10: 'btnInv10', 16: 'btnInv16', 30: 'btnInv30' },
+        { 2: 'btnInv2', 5: 'btnInv5', 10: 'btnInv10', 15: 'btnInv15', 30: 'btnInv30' },
         String(days),
         {
           active: 'px-2 py-0.5 rounded-md text-[10.5px] font-extrabold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm cursor-pointer',
