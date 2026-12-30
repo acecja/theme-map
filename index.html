@@ -3267,7 +3267,7 @@ function isLimitUpStock(stock) {
           </div>
           <div id="stockChartCollapsible" class="hidden md:block">
           <div id="stockChartLegend" class="px-3.5 py-1.5 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap text-[11px] tabular-nums text-slate-600 dark:text-slate-300">
-            <span id="chartOhlcText">시 - · 고 - · 저 - · 거래량 -</span>
+            <span id="chartOhlcText">시 - · 고 - · 저 - · 종 -</span>
             <span class="flex items-center gap-2 text-[10px] font-bold">
               <span style="color:#16a34a">● MA5</span>
               <span style="color:#ea580c">● MA20</span>
@@ -3584,17 +3584,12 @@ let savedChartRange = null;
       return out;
     }
 
-    let activeTodayDailyBar = null;
-
-  function updateChartOhlcLegend() {
+    function updateChartOhlcLegend(bar) {
     const el = $('chartOhlcText');
-    if (!el) return;
-    const bar = activeTodayDailyBar;
-    if (!bar) {
-      el.textContent = '시 - · 고 - · 저 - · 거래량 -';
-      return;
-    }
-    el.innerHTML = `시 <b>${formatNumber(bar.open)}</b> · 고 <b class="text-up">${formatNumber(bar.high)}</b> · 저 <b class="text-down">${formatNumber(bar.low)}</b> · 거래량 <b>${formatNumber(bar.volume || 0)}</b>`;
+    if (!el || !bar) return;
+    const cls = bar.close >= bar.open ? 'text-up' : 'text-down';
+    el.innerHTML = `시 <b>${formatNumber(bar.open)}</b> · 고 <b class="text-up">${formatNumber(bar.high)}</b> · 저 <b class="text-down">${formatNumber(bar.low)}</b> · 종 <b class="${cls}">${formatNumber(bar.close)}</b>` +
+      (bar.volume ? ` · 거래량 <b>${formatNumber(bar.volume)}</b>` : '');
   }
 
     let activeCandleSeries = null;
@@ -3641,9 +3636,7 @@ let savedChartRange = null;
       const chartKey = `${activeChartCode}_${timeframe}_${timeframe === 'minute' ? (interval || 3) : 0}`;
       activeChartCandlesRef = candles;
       activeChartDataMap = new Map(candles.map((c) => [c.time, c]));
-      if (timeframe === 'day' && candles.length) {
-      activeTodayDailyBar = candles[candles.length - 1];
-    }
+      
       // 같은 종목·시간봉이고 차트가 이미 살아 있으면 파괴하지 않고 데이터만 업데이트
       if (activeStockChart && activeCandleSeries && lastChartKey === chartKey) {
         const last = candles[candles.length - 1];
@@ -3984,9 +3977,7 @@ let savedChartRange = null;
     async function loadStockAnalytics(code) {
       activeChartCode = code;
       activeChartTimeframe = 'day';
-      activeTodayDailyBar = null;
   activeInvestorOpenedTime = getNowTimeHHMM();
-  updateChartOhlcLegend();
       const url = `${getLocalApiEndpoint('/api/stock-analytics')}/${encodeURIComponent(code)}`;
       if (isLocalServerBlockedByHttps(url)) {
         if ($('stockChartOverlay')) $('stockChartOverlay').textContent = '서버 연결 후 차트가 표시됩니다.';
@@ -4067,10 +4058,7 @@ let savedChartRange = null;
         activeInvestorTrends = Array.isArray(data.investorTrends) ? data.investorTrends : [];
         setInvestorDays(window.innerWidth < 768 ? 2 : 5);
 
-        const dayCandles = Array.isArray(data.candles) ? data.candles : [];
-    activeTodayDailyBar = dayCandles.length ? dayCandles[dayCandles.length - 1] : null;
-    updateChartOhlcLegend();
-    lastChartPayload = { candles: dayCandles, timeframe: 'day', interval: 0 };
+        lastChartPayload = { candles: data.candles || [], timeframe: 'day', interval: 0 };
         const chartWrap = $('stockChartCollapsible');
         if (chartWrap && getComputedStyle(chartWrap).display !== 'none') {
           renderStockCandles(lastChartPayload.candles, 'day', 0);
